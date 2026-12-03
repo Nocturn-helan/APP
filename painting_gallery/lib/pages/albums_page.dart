@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/album_store.dart';
 import '../data/work_store.dart';
+import '../i18n/language_controller.dart';
 import '../models/album.dart';
 import '../models/work.dart';
 import '../theme/app_theme.dart';
@@ -23,13 +24,14 @@ class _AlbumsPageState extends State<AlbumsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final Translations t = tr(context);
     return AnimatedBuilder(
       animation: Listenable.merge(<Listenable>[_albumStore, _workStore]),
       builder: (BuildContext context, Widget? child) {
         return Column(
           children: <Widget>[
-            _buildTitleBar(),
-            Expanded(child: _buildContent()),
+            _buildTitleBar(t),
+            Expanded(child: _buildContent(t)),
           ],
         );
       },
@@ -38,14 +40,14 @@ class _AlbumsPageState extends State<AlbumsPage> {
 
   // ---------------- 标题栏 ----------------
 
-  Widget _buildTitleBar() {
+  Widget _buildTitleBar(Translations t) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       child: Row(
         children: <Widget>[
-          const Text(
-            '相册',
-            style: TextStyle(
+          Text(
+            t.albumsTitle,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
               color: AppColors.onSurface,
@@ -76,7 +78,7 @@ class _AlbumsPageState extends State<AlbumsPage> {
 
   // ---------------- 主体内容 ----------------
 
-  Widget _buildContent() {
+  Widget _buildContent(Translations t) {
     final List<Album> list = List<Album>.of(_albumStore.albums);
 
     if (list.isEmpty) {
@@ -92,9 +94,9 @@ class _AlbumsPageState extends State<AlbumsPage> {
                 color: AppColors.onSurfaceVariant.withValues(alpha: 0.4),
               ),
               const SizedBox(height: 16),
-              const Text(
-                '还没有任何相册',
-                style: TextStyle(
+              Text(
+                t.albumsEmpty,
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.onSurfaceVariant,
@@ -102,7 +104,7 @@ class _AlbumsPageState extends State<AlbumsPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                '点右上角 + 创建一个属于你的第一个相册吧',
+                t.albumsEmptyHint,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
@@ -190,6 +192,7 @@ class _AlbumsPageState extends State<AlbumsPage> {
     BuildContext dialogContext,
     TextEditingController controller,
   ) {
+    final Translations t = tr(context);
     return Dialog(
       backgroundColor: Colors.white,
       insetPadding: const EdgeInsets.symmetric(horizontal: 32),
@@ -199,9 +202,9 @@ class _AlbumsPageState extends State<AlbumsPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Text(
-              '创建新相册',
-              style: TextStyle(
+            Text(
+              t.createAlbumDialogTitle,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppColors.onSurface,
@@ -217,7 +220,7 @@ class _AlbumsPageState extends State<AlbumsPage> {
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 filled: true,
                 fillColor: AppColors.surfaceContainerLow,
-                hintText: '给相册起个名字…',
+                hintText: t.createAlbumHint,
                 hintStyle: const TextStyle(
                   fontSize: 14,
                   color: AppColors.onSurfaceVariant,
@@ -228,7 +231,9 @@ class _AlbumsPageState extends State<AlbumsPage> {
                 ),
               ),
               onSubmitted: (_) => Navigator.of(dialogContext).pop(
-                controller.text.trim().isEmpty ? '未命名相册' : controller.text.trim(),
+                controller.text.trim().isEmpty
+                    ? t.untitledAlbum
+                    : controller.text.trim(),
               ),
             ),
             const SizedBox(height: 18),
@@ -244,9 +249,9 @@ class _AlbumsPageState extends State<AlbumsPage> {
                         color: AppColors.surfaceContainerHigh,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
-                        '取消',
-                        style: TextStyle(
+                      child: Text(
+                        t.cancel,
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: AppColors.onSurface,
@@ -260,7 +265,7 @@ class _AlbumsPageState extends State<AlbumsPage> {
                   child: GestureDetector(
                     onTap: () => Navigator.of(dialogContext).pop(
                       controller.text.trim().isEmpty
-                          ? '未命名相册'
+                          ? t.untitledAlbum
                           : controller.text.trim(),
                     ),
                     child: Container(
@@ -270,9 +275,9 @@ class _AlbumsPageState extends State<AlbumsPage> {
                         gradient: AppGradients.button,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
-                        '创建',
-                        style: TextStyle(
+                      child: Text(
+                        t.create,
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -309,6 +314,7 @@ class _AlbumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Translations t = tr(context);
     final Work? coverWork = workStore.works
         .where((Work w) => w.id == album.coverWorkId)
         .firstOrNull;
@@ -372,7 +378,7 @@ class _AlbumCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${album.count} 项',
+                    t.albumCount(album.count),
                     style: const TextStyle(
                       fontSize: 11,
                       color: AppColors.onSurfaceVariant,

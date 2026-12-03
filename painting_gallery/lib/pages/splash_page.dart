@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../data/album_store.dart';
 import '../data/work_store.dart';
+import '../i18n/language_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bow_logo.dart';
 import 'home_page.dart';
@@ -64,6 +65,7 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
+    final Translations t = tr(context);
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -96,9 +98,9 @@ class _SplashPageState extends State<SplashPage>
             const SizedBox(height: 18),
             AnimatedBuilder(
               animation: _controller,
-              child: const Text(
-                '绘画作品集',
-                style: TextStyle(
+              child: Text(
+                t.appName,
+                style: const TextStyle(
                   fontSize: 14,
                   letterSpacing: 6,
                   color: Color(0xFF4C3C63),

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
 
 import '../data/work_store.dart';
+import '../i18n/language_controller.dart';
 import '../models/work.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_button.dart';
@@ -87,30 +88,7 @@ class _DetailPageState extends State<DetailPage>
                         const SizedBox(height: 16),
                         _buildViewsChip(),
                         const SizedBox(height: 16),
-                        _buildField(
-                          label: '标题',
-                          controller: _titleController,
-                          focusNode: _titleFocus,
-                          minLines: 1,
-                          maxLines: 1,
-                          onChanged: (String value) {
-                            _work.title = value;
-                            _store.touch();
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                        _buildField(
-                          label: '作品描述',
-                          controller: _descController,
-                          focusNode: _descFocus,
-                          minLines: 3,
-                          maxLines: 6,
-                          hintText: '写下这幅作品的创作想法…',
-                          onChanged: (String value) {
-                            _work.desc = value;
-                            _store.touch();
-                          },
-                        ),
+                        _buildFields(),
                       ],
                     ),
                   ),
@@ -132,6 +110,7 @@ class _DetailPageState extends State<DetailPage>
   // ---------------- 顶部返回栏 ----------------
 
   Widget _buildAppBar() {
+    final Translations t = tr(context);
     return SizedBox(
       height: 64,
       child: Row(
@@ -150,9 +129,9 @@ class _DetailPageState extends State<DetailPage>
               ),
             ),
           ),
-          const Text(
-            '作品详情',
-            style: TextStyle(
+          Text(
+            t.workDetail,
+            style: const TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.2,
@@ -232,6 +211,7 @@ class _DetailPageState extends State<DetailPage>
   // ---------------- 浏览量 ----------------
 
   Widget _buildViewsChip() {
+    final Translations t = tr(context);
     return Row(
       children: <Widget>[
         Container(
@@ -249,9 +229,9 @@ class _DetailPageState extends State<DetailPage>
                 color: Color(0xFF3B2F4C),
               ),
               const SizedBox(width: 5),
-              const Text(
-                '浏览量 ',
-                style: TextStyle(fontSize: 12, color: Color(0xFF3B2F4C)),
+              Text(
+                '${t.views} ',
+                style: const TextStyle(fontSize: 12, color: Color(0xFF3B2F4C)),
               ),
               Text(
                 '${_work.views}',
@@ -269,6 +249,38 @@ class _DetailPageState extends State<DetailPage>
   }
 
   // ---------------- 可编辑字段 ----------------
+
+  Widget _buildFields() {
+    final Translations t = tr(context);
+    return Column(
+      children: <Widget>[
+        _buildField(
+          label: t.titleField,
+          controller: _titleController,
+          focusNode: _titleFocus,
+          minLines: 1,
+          maxLines: 1,
+          onChanged: (String value) {
+            _work.title = value;
+            _store.touch();
+          },
+        ),
+        const SizedBox(height: 16),
+        _buildField(
+          label: t.descField,
+          controller: _descController,
+          focusNode: _descFocus,
+          minLines: 3,
+          maxLines: 6,
+          hintText: t.descHint,
+          onChanged: (String value) {
+            _work.desc = value;
+            _store.touch();
+          },
+        ),
+      ],
+    );
+  }
 
   Widget _buildField({
     required String label,
@@ -334,6 +346,7 @@ class _DetailPageState extends State<DetailPage>
   // ---------------- 底部操作栏 ----------------
 
   Widget _buildActionBar(double bottomInset) {
+    final Translations t = tr(context);
     final bool liked = _work.liked;
 
     return Container(
@@ -353,7 +366,7 @@ class _DetailPageState extends State<DetailPage>
           Expanded(
             flex: 12,
             child: GradientButton(
-              label: _saving ? '保存中…' : '下载图片',
+              label: _saving ? t.downloading : t.downloadImage,
               height: 48,
               radius: 24,
               fontSize: 13,
@@ -404,6 +417,7 @@ class _DetailPageState extends State<DetailPage>
   }
 
   Widget _buildDeleteButton() {
+    final Translations t = tr(context);
     return GestureDetector(
       onTap: _deleting ? null : _confirmDelete,
       child: Container(
@@ -414,9 +428,9 @@ class _DetailPageState extends State<DetailPage>
           border: Border.all(color: AppColors.danger, width: 1.5),
         ),
         alignment: Alignment.center,
-        child: const Text(
-          '删除作品',
-          style: TextStyle(
+        child: Text(
+          t.deleteWork,
+          style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.4,
@@ -436,22 +450,23 @@ class _DetailPageState extends State<DetailPage>
   // ---------------- 下载（保存到系统相册） ----------------
 
   Future<void> _saveToGallery() async {
+    final Translations t = tr(context);
     if (_saving) return;
     setState(() => _saving = true);
 
     try {
       final String path = _store.imagePath(_work);
-      if (path.isEmpty) throw Exception('图片文件不存在');
+      if (path.isEmpty) throw Exception(t.imageFileMissing);
 
       if (!await Gal.hasAccess()) {
         final bool granted = await Gal.requestAccess();
-        if (!granted) throw Exception('未获得相册权限');
+        if (!granted) throw Exception(t.noAlbumPermission);
       }
 
-      await Gal.putImage(path, album: '绘画作品集');
-      _showSnack('已保存「${_work.displayTitle}」到相册');
+      await Gal.putImage(path);
+      _showSnack(t.savedToAlbum(_work.displayTitle));
     } catch (e) {
-      _showSnack('保存失败：$e');
+      _showSnack('${tr(context).saveFailed}：$e');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -472,6 +487,7 @@ class _DetailPageState extends State<DetailPage>
   }
 
   Future<void> _runDelete() async {
+    final Translations t = tr(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final NavigatorState navigator = Navigator.of(context);
     final Work work = _work;
@@ -488,7 +504,7 @@ class _DetailPageState extends State<DetailPage>
       SnackBar(
         content: Row(
           children: <Widget>[
-            Expanded(child: Text('已删除「${work.displayTitle}」')),
+            Expanded(child: Text(t.deletedWork(work.displayTitle))),
             IconButton(
               icon: const Icon(Icons.close, size: 18, color: Colors.white70),
               onPressed: messenger.hideCurrentSnackBar,
@@ -500,7 +516,7 @@ class _DetailPageState extends State<DetailPage>
         duration: const Duration(seconds: 3),
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 88),
         action: SnackBarAction(
-          label: '撤销',
+          label: t.undo,
           onPressed: () => _store.restoreWork(work, index),
         ),
       ),
@@ -515,6 +531,7 @@ class _DetailPageState extends State<DetailPage>
   }
 
   Widget _buildConfirmDialog(BuildContext dialogContext) {
+    final Translations t = tr(context);
     return Dialog(
       backgroundColor: Colors.white,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
@@ -526,19 +543,19 @@ class _DetailPageState extends State<DetailPage>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Text(
-                '确认删除？',
-                style: TextStyle(
+              Text(
+                t.confirmDeleteTitle,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: AppColors.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                '删除后可以撤销操作，确定要移除这幅作品吗？',
+              Text(
+                t.confirmDeleteDesc,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 13,
                   height: 20 / 13,
                   color: AppColors.onSurfaceVariant,
@@ -549,7 +566,7 @@ class _DetailPageState extends State<DetailPage>
                 children: <Widget>[
                   Expanded(
                     child: _buildDialogButton(
-                      label: '取消',
+                      label: t.cancel,
                       background: AppColors.surfaceContainerHigh,
                       color: AppColors.onSurface,
                       onTap: () => Navigator.of(dialogContext).pop(false),
@@ -558,7 +575,7 @@ class _DetailPageState extends State<DetailPage>
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildDialogButton(
-                      label: '删除',
+                      label: t.delete,
                       background: Colors.white,
                       color: AppColors.danger,
                       borderColor: AppColors.danger,

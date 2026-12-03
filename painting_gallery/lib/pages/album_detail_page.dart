@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/album_store.dart';
 import '../data/work_store.dart';
+import '../i18n/language_controller.dart';
 import '../models/album.dart';
 import '../models/work.dart';
 import '../theme/app_theme.dart';
@@ -111,6 +112,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
   // ---------------- 顶部栏 + 相册信息 ----------------
 
   Widget _buildHeader(Album album) {
+    final Translations t = tr(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
       child: Row(
@@ -160,7 +162,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Text(
-                _editMode ? '完成' : '编辑',
+                _editMode ? t.done : t.edit,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -177,6 +179,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
   // ---------------- 图片网格 ----------------
 
   Widget _buildGrid(Album album) {
+    final Translations t = tr(context);
     final List<Work> works = _worksInAlbum;
 
     if (works.isEmpty) {
@@ -192,9 +195,9 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                 color: AppColors.onSurfaceVariant.withValues(alpha: 0.4),
               ),
               const SizedBox(height: 16),
-              const Text(
-                '相册里还没有图片',
-                style: TextStyle(
+              Text(
+                t.albumEmpty,
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.onSurfaceVariant,
@@ -202,7 +205,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                '点下方「添加图片」把已上传的作品分类进来吧',
+                t.albumEmptyHint,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
@@ -264,6 +267,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
 
   Widget _buildEditableTile(
       Work work, String path, bool isCover, double width, double height) {
+    final Translations t = tr(context);
     return GestureDetector(
       onTap: () => _setCoverOrRemove(work),
       child: Stack(
@@ -291,13 +295,13 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                   color: AppColors.primary.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Icon(Icons.star, size: 10, color: Colors.white),
-                    SizedBox(width: 2),
-                    Text('封面',
-                        style: TextStyle(
+                    const Icon(Icons.star, size: 10, color: Colors.white),
+                    const SizedBox(width: 2),
+                    Text(t.cover,
+                        style: const TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.w600,
                             color: Colors.white)),
@@ -338,6 +342,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
 
   Widget _buildBottomBar() {
     final List<Work> available = _availableWorks;
+    final Translations t = tr(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: const BoxDecoration(
@@ -374,7 +379,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                       ],
                     ),
                     child: Text(
-                      available.isEmpty ? '已无图片可添加' : '添加图片',
+                      available.isEmpty ? t.noMoreImagesToAdd : t.addImage,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -397,9 +402,9 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                   border: Border.all(color: AppColors.danger, width: 1.5),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
-                  '删除相册',
-                  style: TextStyle(
+                child: Text(
+                  t.deleteAlbum,
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppColors.danger,
@@ -420,6 +425,8 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
     if (album == null) return;
     _nameController.text = album.name;
 
+    final Translations t = tr(context);
+
     final String? newName = await showDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -432,9 +439,9 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const Text(
-                  '编辑相册名',
-                  style: TextStyle(
+                Text(
+                  t.editAlbumName,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.onSurface,
@@ -450,7 +457,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
-                    hintText: '相册名字',
+                    hintText: t.editAlbumNameHint,
                     hintStyle: const TextStyle(
                       fontSize: 14,
                       color: AppColors.onSurfaceVariant,
@@ -476,9 +483,9 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                             color: AppColors.surfaceContainerHigh,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Text(
-                            '取消',
-                            style: TextStyle(
+                          child: Text(
+                            t.cancel,
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppColors.onSurface,
@@ -499,9 +506,9 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                             gradient: AppGradients.button,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Text(
-                            '保存',
-                            style: TextStyle(
+                          child: Text(
+                            t.save,
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
@@ -520,13 +527,15 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
     );
 
     if (newName != null && mounted) {
-      _albumStore.renameAlbum(album, newName.isEmpty ? '未命名相册' : newName);
+      _albumStore.renameAlbum(album,
+          newName.isEmpty ? tr(context).untitledAlbum : newName);
     }
   }
 
   void _setCoverOrRemove(Work work) {
     final Album? album = _album;
     if (album == null) return;
+    final Translations t = tr(context);
 
     showModalBottomSheet<void>(
       context: context,
@@ -552,7 +561,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.star_border, color: AppColors.primary),
-                  title: const Text('设为相册封面'),
+                  title: Text(t.setAsCover),
                   onTap: () {
                     _albumStore.setCoverWorkId(album, work.id);
                     Navigator.of(sheetContext).pop();
@@ -560,7 +569,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.remove_circle_outline, color: AppColors.danger),
-                  title: const Text('从相册移除'),
+                  title: Text(t.removeFromAlbum),
                   onTap: () {
                     _albumStore.removeWorksFromAlbum(album, <String>[work.id]);
                     Navigator.of(sheetContext).pop();
@@ -568,7 +577,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.close, color: AppColors.onSurfaceVariant),
-                  title: const Text('取消'),
+                  title: Text(t.cancel),
                   onTap: () => Navigator.of(sheetContext).pop(),
                 ),
               ],
@@ -585,6 +594,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
     final Album? album = _album;
     if (album == null) return;
 
+    final Translations t = tr(context);
     final Set<String> selected = <String>{};
 
     await showModalBottomSheet<void>(
@@ -615,9 +625,9 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                         ),
                       ),
                     ),
-                    const Text(
-                      '选择要添加的作品',
-                      style: TextStyle(
+                    Text(
+                      t.selectWorksToAdd,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: AppColors.onSurface,
@@ -714,9 +724,9 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                                 color: AppColors.surfaceContainerHigh,
                                 borderRadius: BorderRadius.circular(22),
                               ),
-                              child: const Text(
-                                '取消',
-                                style: TextStyle(
+                              child: Text(
+                                t.cancel,
+                                style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.onSurface,
@@ -739,8 +749,8 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                                   SnackBar(
                                     content: Text(
                                       selected.isEmpty
-                                          ? '未选择任何作品'
-                                          : '已添加 ${selected.length} 幅作品',
+                                          ? t.noWorksSelected
+                                          : t.addedNWorks(selected.length),
                                     ),
                                     margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                                   ),
@@ -756,8 +766,8 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                               ),
                               child: Text(
                                 selected.isEmpty
-                                    ? '选一些'
-                                    : '添加 ${selected.length}',
+                                    ? t.selectSome
+                                    : t.addN(selected.length),
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -783,6 +793,8 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
     final Album? album = _album;
     if (album == null) return;
 
+    final Translations t = tr(context);
+
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => Dialog(
@@ -794,19 +806,19 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Text(
-                '删除相册？',
-                style: TextStyle(
+              Text(
+                t.deleteAlbumConfirmTitle,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: AppColors.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                '只会删除相册本身，里面的作品不会被移除。',
+              Text(
+                t.deleteAlbumConfirmDesc,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.onSurfaceVariant,
                 ),
@@ -824,9 +836,9 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                           color: AppColors.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(21),
                         ),
-                        child: const Text(
-                          '取消',
-                          style: TextStyle(
+                        child: Text(
+                          t.cancel,
+                          style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: AppColors.onSurface,
@@ -847,9 +859,9 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                           borderRadius: BorderRadius.circular(21),
                           border: Border.all(color: AppColors.danger, width: 1.5),
                         ),
-                        child: const Text(
-                          '删除',
-                          style: TextStyle(
+                        child: Text(
+                          t.delete,
+                          style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: AppColors.danger,

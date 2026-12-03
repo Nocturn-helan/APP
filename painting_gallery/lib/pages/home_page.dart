@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../data/album_store.dart';
 import '../data/work_store.dart';
+import '../i18n/language_controller.dart';
 import '../models/work.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_button.dart';
@@ -23,6 +24,7 @@ class _HomePageState extends State<HomePage> {
   final AlbumStore _albumStore = AlbumStore.instance;
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   String _query = '';
   bool _picking = false;
@@ -49,7 +51,10 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final Translations t = tr(context);
     return Scaffold(
+      key: _scaffoldKey,
+      drawer: _buildDrawer(t),
       body: Container(
         decoration: const BoxDecoration(gradient: AppGradients.page),
         child: SafeArea(
@@ -67,7 +72,167 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: _buildBottomNav(t),
+    );
+  }
+
+  // ---------------- 左侧设置抽屉 ----------------
+
+  Widget _buildDrawer(Translations t) {
+    final AppLocale current = LanguageController.instance.locale;
+    final List<AppLocale> supported = <AppLocale>[
+      AppLocale.zh,
+      AppLocale.en,
+      AppLocale.ja,
+      AppLocale.th,
+    ];
+
+    return Drawer(
+      backgroundColor: Colors.white,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            // 顶部头部区
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+              decoration: const BoxDecoration(
+                gradient: AppGradients.splash,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Icon(Icons.settings, size: 28, color: Color(0xFF4C3C63)),
+                  const SizedBox(height: 10),
+                  Text(
+                    t.settings,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF4C3C63),
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    t.appName,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF4C3C63),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // 语言切换
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Row(
+                children: <Widget>[
+                  const Icon(
+                    Icons.language,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    t.language,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            for (final AppLocale loc in supported)
+              _buildLanguageItem(loc, loc == current, t),
+
+            const Spacer(),
+
+            // 底部关闭按钮
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Container(
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(21),
+                  ),
+                  child: Text(
+                    t.cancel,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLanguageItem(AppLocale loc, bool selected, Translations t) {
+    final String label;
+    switch (loc) {
+      case AppLocale.zh:
+        label = t.langChinese;
+        break;
+      case AppLocale.en:
+        label = t.langEnglish;
+        break;
+      case AppLocale.ja:
+        label = t.langJapanese;
+        break;
+      case AppLocale.th:
+        label = t.langThai;
+        break;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: GestureDetector(
+        onTap: () {
+          LanguageController.instance.setLocale(loc);
+          // 切换后抽屉保持打开也没关系，因为 Translations 会自动重建
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.primaryContainer
+                : AppColors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(12),
+            border: selected
+                ? Border.all(color: AppColors.primary, width: 1.5)
+                : null,
+          ),
+          child: Row(
+            children: <Widget>[
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? AppColors.primary : AppColors.onSurface,
+                ),
+              ),
+              const Spacer(),
+              if (selected)
+                const Icon(Icons.check_circle, color: AppColors.primary, size: 20),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -84,7 +249,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// 底部导航：首页 / 相册
-  Widget _buildBottomNav() {
+  Widget _buildBottomNav(Translations t) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
       decoration: const BoxDecoration(
@@ -101,9 +266,9 @@ class _HomePageState extends State<HomePage> {
         top: false,
         child: Row(
           children: <Widget>[
-            Expanded(child: _buildTabButton(0, Icons.home, '首页')),
+            Expanded(child: _buildTabButton(0, Icons.home, t.tabHome)),
             const SizedBox(width: 12),
-            Expanded(child: _buildTabButton(1, Icons.photo_library, '相册')),
+            Expanded(child: _buildTabButton(1, Icons.photo_library, t.tabAlbums)),
           ],
         ),
       ),
@@ -157,11 +322,30 @@ class _HomePageState extends State<HomePage> {
   // ---------------- 顶部搜索栏 ----------------
 
   Widget _buildTopBar() {
+    final Translations t = tr(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       child: Row(
         children: <Widget>[
-          Expanded(child: _buildSearchField()),
+          // 左侧齿轮（设置入口）
+          GestureDetector(
+            onTap: () => _scaffoldKey.currentState?.openDrawer(),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                color: AppColors.white62,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.settings,
+                size: 22,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: _buildSearchField(t)),
           const SizedBox(width: 8),
           GestureDetector(
             onTap: _onFilterTap,
@@ -184,7 +368,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildSearchField() {
+  Widget _buildSearchField(Translations t) {
     final bool focused = _searchFocus.hasFocus;
 
     return AnimatedContainer(
@@ -217,12 +401,12 @@ class _HomePageState extends State<HomePage> {
                 fontSize: 14,
                 color: AppColors.onSurface,
               ),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
                 border: InputBorder.none,
-                hintText: '搜索作品标题',
-                hintStyle: TextStyle(
+                hintText: t.searchHint,
+                hintStyle: const TextStyle(
                   fontSize: 14,
                   color: AppColors.onSurfaceVariant,
                 ),
@@ -241,6 +425,7 @@ class _HomePageState extends State<HomePage> {
   // ---------------- 本机存储失败提示条 ----------------
 
   Widget _buildStorageBanner() {
+    final Translations t = tr(context);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -271,7 +456,7 @@ class _HomePageState extends State<HomePage> {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                _store.isLoading ? '加载中' : '重试',
+                _store.isLoading ? t.loading : t.retry,
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -288,6 +473,7 @@ class _HomePageState extends State<HomePage> {
   // ---------------- 瀑布流 ----------------
 
   Widget _buildFeed() {
+    final Translations t = tr(context);
     if (_store.isLoading && !_store.isLoaded) {
       return const Center(
         child: SizedBox(
@@ -303,13 +489,13 @@ class _HomePageState extends State<HomePage> {
 
     final List<Work> list = _visibleWorks();
     if (list.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            '按 + 号开始展示自己的作品吧！',
+            t.emptyFeedHint,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
               letterSpacing: 0.3,
@@ -404,6 +590,7 @@ class _HomePageState extends State<HomePage> {
   // ---------------- 底部上传入口 ----------------
 
   Widget _buildUploadBar() {
+    final Translations t = tr(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: const BoxDecoration(
@@ -417,7 +604,7 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
       child: GradientButton(
-        label: '上传图片',
+        label: t.uploadImage,
         icon: Icons.add,
         height: 52,
         radius: 26,
@@ -431,6 +618,8 @@ class _HomePageState extends State<HomePage> {
     if (_picking) return;
     setState(() => _picking = true);
 
+    final Translations t = tr(context);
+
     try {
       final List<XFile> picked = await ImagePicker().pickMultiImage();
       if (picked.isEmpty) return;
@@ -441,21 +630,22 @@ class _HomePageState extends State<HomePage> {
 
       if (!mounted) return;
       if (count == 0) {
-        _showSnack('保存失败：图片无法读取');
+        _showSnack(t.saveFailedCannotRead);
         return;
       }
 
       _searchController.clear();
       setState(() => _query = '');
-      _showSnack('已保存 $count 幅作品到本机');
+      _showSnack(t.savedNWorks(count));
     } catch (e) {
-      if (mounted) _showSnack('保存失败：$e');
+      if (mounted) _showSnack('${t.saveFailed}：$e');
     } finally {
       if (mounted) setState(() => _picking = false);
     }
   }
 
   void _onFilterTap() {
+    final Translations t = tr(context);
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
@@ -481,19 +671,19 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 ),
-                const Text(
-                  '筛选作品',
+                Text(
+                  t.filterTitle,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.onSurface,
                   ),
                 ),
                 const SizedBox(height: 16),
-                _buildFilterOption(0, Icons.all_inclusive, '全部作品'),
-                _buildFilterOption(1, Icons.inbox, '只看未分类'),
-                _buildFilterOption(2, Icons.check_circle_outline, '只看已分类'),
+                _buildFilterOption(0, Icons.all_inclusive, t.filterAll),
+                _buildFilterOption(1, Icons.inbox, t.filterUncategorized),
+                _buildFilterOption(2, Icons.check_circle_outline, t.filterCategorized),
               ],
             ),
           ),

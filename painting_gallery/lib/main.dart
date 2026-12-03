@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'i18n/language_controller.dart';
 import 'pages/splash_page.dart';
 import 'theme/app_theme.dart';
 
@@ -25,11 +26,17 @@ class PaintingGalleryApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '绘画作品集',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.theme,
-      home: const SplashPage(),
+    // 用 AnimatedBuilder 监听 LanguageController，语言一切换整个应用会重建
+    return AnimatedBuilder(
+      animation: LanguageController.instance,
+      builder: (BuildContext context, Widget? child) {
+        return MaterialApp(
+          title: LanguageController.instance.translations.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.theme,
+          home: const SplashPage(),
+        );
+      },
     );
   }
 }

@@ -20,6 +20,8 @@
 | 💾 下载到相册 | 详情页一键保存作品到系统相册 |
 | 🏷️ 相册分类 | 创建相册、编辑名字、设置封面、把作品归类进去 |
 | 🗑️ 删除 + 撤销 | 删除动画 + SnackBar 撤销（3 秒内可恢复）+ 手动关闭按钮 |
+| 🌐 多语言 | 中文 / English / 日本語 / ไทย 即时切换 |
+| ⚙️ 设置抽屉 | 搜索框左侧齿轮按钮 → 左侧滑出抽屉，支持语言切换 |
 | 🔒 纯本地存储 | 图片存文件、元数据存 JSON，卸载会清除数据 |
 
 ## 📱 界面结构
@@ -27,7 +29,8 @@
 ```
 启动页 (SplashPage)
   └─ 首页 Tab (HomePage)
-       ├─ 顶部搜索栏 + 筛选按钮
+       ├─ 顶部搜索栏 + 左侧齿轮(设置) + 筛选按钮
+       │     └─ 齿轮 → 左侧抽屉(Drawer) → 语言切换
        ├─ 双列瀑布流
        ├─ 底部「上传图片」按钮
        └─ 底部导航栏 [首页 | 相册]
@@ -49,6 +52,7 @@
 - **image_picker** — 从相册选择图片
 - **path_provider** — 获取应用私有目录
 - **gal** — 保存图片到系统相册
+- **i18n（自研）** — `ChangeNotifier` + Map 字典，支持 4 语言即时切换（无外部依赖）
 - 数据持久化：JSON 文件 + 文件系统（无后端）
 
 ## 📂 项目结构
@@ -64,10 +68,13 @@ painting_gallery/
 │   │   └── album.dart           # 相册数据模型
 │   ├── pages/
 │   │   ├── splash_page.dart     # 启动页
-│   │   ├── home_page.dart       # 首页（含底部导航）
+│   │   ├── home_page.dart       # 首页（含底部导航 + 设置抽屉）
 │   │   ├── albums_page.dart     # 相册列表
 │   │   ├── album_detail_page.dart  # 单个相册详情
 │   │   └── detail_page.dart     # 作品详情
+│   ├── i18n/
+│   │   ├── translations.dart    # 四语言翻译字典（中/英/日/泰）
+│   │   └── language_controller.dart  # 语言状态控制器（ChangeNotifier）
 │   ├── widgets/
 │   │   ├── bow_logo.dart        # 启动页蝴蝶结 Logo（CustomPainter）
 │   │   ├── gradient_button.dart # 渐变主按钮
@@ -140,6 +147,14 @@ flutter run
 2. 构建：`flutter build apk --release`
 3. 重命名 APK 放到 `releases/vX.Y.Z/` 目录
 4. GitHub 网页端 → Releases → Draft a new release → 上传 APK
+
+### 📜 版本历史
+
+| 版本 | 日期 | 主要变更 |
+|------|------|----------|
+| **v1.2.0** | 2026-12-03 | 🌐 新增多语言支持（中/英/日/泰）；⚙️ 首页齿轮按钮 + 左侧设置抽屉；全应用硬编码中文替换 |
+| v1.1.0 | 2026-11-xx | 🗑️ 删除动画 + 撤销 SnackBar；💾 下载到系统相册；🏷️ 相册分类体系 |
+| v1.0.0 | 2026-11-xx | 🏠 瀑布流首页 + 🔍 搜索 + ⬆️ 上传 + ❤️ 收藏 |
 
 ## 💾 数据存储说明
 
