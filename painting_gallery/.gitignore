@@ -49,3 +49,7 @@ app.*.map.json
 
 # Local release builds (upload via GitHub Release page instead)
 /releases/
+
+# 本地截图（只保留在本机，不提交到仓库）
+手机截图*.jpg
+手机第三视角*.jpg
