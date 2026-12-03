@@ -26,17 +26,16 @@ class PaintingGalleryApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 用 AnimatedBuilder 监听 LanguageController，语言一切换整个应用会重建
-    return AnimatedBuilder(
-      animation: LanguageController.instance,
-      builder: (BuildContext context, Widget? child) {
-        return MaterialApp(
-          title: LanguageController.instance.translations.appName,
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.theme,
-          home: const SplashPage(),
-        );
-      },
+    // LanguageScope 必须包在 MaterialApp 外面，
+    // 这样 Navigator 里已 push 的页面也能依赖到它，语言切换时自动重建。
+    return LanguageScope(
+      controller: LanguageController.instance,
+      child: MaterialApp(
+        title: '绘画作品集',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.theme,
+        home: const SplashPage(),
+      ),
     );
   }
 }
