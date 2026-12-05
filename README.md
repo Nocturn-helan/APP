@@ -24,6 +24,23 @@
 | ⚙️ 设置抽屉 | 搜索框左侧齿轮按钮 → 左侧滑出抽屉，支持语言切换 |
 | 🔒 纯本地存储 | 图片存文件、元数据存 JSON，卸载会清除数据 |
 
+## 下载安装
+
+<p align="center">
+  <img src="download_qr.png" width="220" alt="扫码下载 v1.2.0 APK">
+</p>
+
+<p align="center">扫码下载 v1.2.0（Android）</p>
+
+| 项目 | 地址 |
+|------|------|
+| APK 直链 | https://github.com/Nocturn-helan/APP/releases/download/v1.2.0/painting_gallery-v1.2.0-release.apk |
+| Release 页面 | https://github.com/Nocturn-helan/APP/releases/tag/v1.2.0 |
+
+- 版本：v1.2.0　大小：47.5 MB　平台：Android
+- 安装步骤：手机扫码 → 浏览器下载 APK → 允许「安装未知来源应用」→ 点击安装
+- 若扫码无法下载，可打开上面的 Release 页面手动下载 APK
+
 ## 📱 界面结构
 
 ```
